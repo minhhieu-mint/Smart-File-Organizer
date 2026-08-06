@@ -16,48 +16,49 @@ statistics = {
 }
 
 def organize_files(folder: pathlib.Path):
-    for key in statistics:
-        statistics[key] = 0
+    try:
+        for key in statistics:
+            statistics[key] = 0
+            
+        for item in folder.iterdir():
+            if item.is_dir():
+                continue
+            suffix = item.suffix.lower()
+
+            category = EXTENSIONS.get(suffix, "Others")
+
+            destination = folder / category
+
+            destination.mkdir(exist_ok=True)
         
-    for item in folder.iterdir():
-        if item.is_dir():
-            continue
-        suffix = item.suffix.lower()
+            if not (destination / item.name).exists():
+                shutil.move(item, destination / item.name)
+            else:
+                i = 1
+                while True:
+                    new_name = f"{item.stem} ({i}){item.suffix}"
 
-        category = EXTENSIONS.get(suffix, "Others")
+                    if (destination / new_name).exists():
+                        i += 1
+                        continue
 
-        destination = folder / category
+                    shutil.move(item, destination / new_name)
+                    break
 
-        destination.mkdir(exist_ok=True)
-    
-        if not (destination / item.name).exists():
-            shutil.move(item, destination / item.name)
-        else:
-            i = 1
-            while True:
-                new_name = f"{item.stem} ({i}){item.suffix}"
+            statistics[category] += 1
 
-                if (destination / new_name).exists():
-                    i += 1
-                    continue
+        print("============ ORGANIZATION COMPLETE ============\n")
 
-                shutil.move(item, destination / new_name)
-                break
+        print(f"Working Folder: {folder.name}\n")
 
-        statistics[category] += 1
+        print("📊 Statistics\n")
 
-    print("============ ORGANIZATION COMPLETE ============\n")
+        for category, count in statistics.items():
+            print(f"📁 {category:<12}: {count}")
+        
+        print(f"\n📦 Total Files Organized : {sum(statistics.values())}")
 
-    print(f"Working Folder: {folder.name}\n")
-
-    print("📊 Statistics\n")
-
-    for category, count in statistics.items():
-        print(f"📁 {category:<12}: {count}")
-    
-    print(f"\n📦 Total Files Organized : {sum(statistics.values())}")
-
-    print("\n============== END OF REPORT ===============")
-
-
+        print("\n============== END OF REPORT ===============")
+    except FileNotFoundError:
+        print(f"Error: '{folder.name}' not found (it may have been moved or deleted)")
 

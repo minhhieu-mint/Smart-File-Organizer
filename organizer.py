@@ -62,3 +62,5 @@ def organize_files(folder: pathlib.Path):
     except FileNotFoundError:
         print(f"Error: '{folder.name}' not found (it may have been moved or deleted)")
 
+    
+

@@ -15,37 +15,63 @@ statistics = {
     "Others": 0
 }
 
-def organize_files(folder: pathlib.Path):
+def files_to_organize(folder: pathlib.Path) -> dict | None:
+    files_to_organize = {}
+
     try:
-        for key in statistics:
-            statistics[key] = 0
-            
         for item in folder.iterdir():
             if item.is_dir():
                 continue
+
             suffix = item.suffix.lower()
 
             category = EXTENSIONS.get(suffix, "Others")
 
             destination = folder / category
 
-            destination.mkdir(exist_ok=True)
+            if item.parent == destination:
+                continue
+
+            files_to_organize[item] = {"destination": destination, "category":category}
+
+        return files_to_organize
+    except FileNotFoundError:
+        print(f"Error: '{folder.name}' not found (it may have been moved or deleted)")
+        return None
+
+def organize_files(folder: pathlib.Path):
+    for key in statistics:
+        statistics[key] = 0
+
+    try:
+        if not files_to_organize(folder):
+            print("============ ORGANIZATION REPORT ============\n")
+
+            print("No files need to be organized.")
+
+            print(f"\n📦 Total Files Organized : {sum(statistics.values())}")
+
+            print("\n============== END OF REPORT ===============")
+            return
+
+        for item, info in files_to_organize(folder).items():
+            info["destination"].mkdir(exist_ok=True)
         
-            if not (destination / item.name).exists():
-                shutil.move(item, destination / item.name)
+            if not (info["destination"] / item.name).exists():
+                shutil.move(item, info["destination"] / item.name)
             else:
                 i = 1
                 while True:
-                    new_name = f"{item.stem} ({i}){item.suffix}"
+                    new_name = f"{item.stem} ({i}){item.suffix}"                                                                                                                 
 
-                    if (destination / new_name).exists():
+                    if (info["destination"] / new_name).exists():
                         i += 1
                         continue
 
-                    shutil.move(item, destination / new_name)
+                    shutil.move(item, info["destination"] / new_name)
                     break
 
-            statistics[category] += 1
+            statistics[info["category"]] += 1
 
         print("============ ORGANIZATION COMPLETE ============\n")
 
@@ -62,5 +88,39 @@ def organize_files(folder: pathlib.Path):
     except FileNotFoundError:
         print(f"Error: '{folder.name}' not found (it may have been moved or deleted)")
 
-    
+def preview_files(folder: pathlib.Path):
+    try:
+        if not files_to_organize(folder):
+            print("============ ORGANIZATION REPORT ============\n")
 
+            print("No files need to be organized.")
+
+            print("\n============== END OF REPORT ===============")
+            return
+
+        print("============ ORGANIZATION PREVIEW ============\n")
+
+        for item, info in files_to_organize(folder).items():
+            print(f"📄 {item.name}")
+            print(f"   → {info["category"]}/{item.name}\n")
+        
+        print("----------------------------------------------")
+        print(f"Files to organize: {len(files_to_organize(folder))}\n")
+        print("===============================================")
+
+        while True:
+            choice = input("Do you want to organize these files? (Y/N): ").lower()
+            if choice not in ("y", "n"):
+                print("Please enter Y or N")
+                continue
+
+            if choice == "y":
+                organize_files(folder)
+                return
+            
+            if choice == "n":
+                print("Organization cancelled.")
+                return
+
+    except FileNotFoundError:
+        print(f"Error: '{folder.name}' not found (it may have been moved or deleted)")

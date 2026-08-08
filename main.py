@@ -1,7 +1,8 @@
 from organizer import (
     organize_files,
     choose_folder,
-    pause
+    pause,
+    preview_files
 )
 
 current_folder = None
@@ -16,14 +17,16 @@ while True:
 
     2. Organize Files
 
-    3. Exit
+    3. Preview
+
+    4. Exit
 
     ======================================================
     """)
 
-    choice = input("Enter a number (1-3): ")
+    choice = input("Enter a number (1-4): ")
 
-    if choice not in ("1", "2", "3"):
+    if choice not in ("1", "2", "3", "4"):
         print("Please enter a number from 1 to 3!")
         continue
 
@@ -37,7 +40,7 @@ while True:
                 break
         continue
 
-    if choice == "3":
+    if choice == "4":
         print("Program exited")
         break
 
@@ -49,4 +52,8 @@ while True:
         organize_files(current_folder)
         pause()
 
-            
+    if choice == "3":
+        preview_files(current_folder)
+        pause()
+        
+

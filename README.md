@@ -79,7 +79,9 @@ Current Folder : test_folder
 
 2. Organize Files
 
-3. Exit
+3. Preview
+
+4. Exit
 
 ======================================================
 ```

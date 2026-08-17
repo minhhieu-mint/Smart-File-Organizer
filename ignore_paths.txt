@@ -1,0 +1,3 @@
+copy\music.mp3
+copy\report.pdf
+copy\data.bin

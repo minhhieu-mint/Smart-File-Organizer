@@ -18,9 +18,15 @@ statistics = {
 def files_to_organize(folder: pathlib.Path) -> dict | None:
     files_to_organize = {}
 
+    with open("ignore_paths.txt", mode="r", encoding="UTF-8") as file:
+        paths = [line.strip() for line in file.readlines() if line.strip()]
+
     try:
         for item in folder.iterdir():
             if item.is_dir():
+                continue
+
+            if str(item) in paths:
                 continue
 
             suffix = item.suffix.lower()
@@ -90,7 +96,8 @@ def organize_files(folder: pathlib.Path):
 
 def preview_files(folder: pathlib.Path):
     try:
-        if not files_to_organize(folder):
+        files_to_organize_var = files_to_organize(folder)
+        if not files_to_organize_var:
             print("============ ORGANIZATION REPORT ============\n")
 
             print("No files need to be organized.")
@@ -100,12 +107,12 @@ def preview_files(folder: pathlib.Path):
 
         print("============ ORGANIZATION PREVIEW ============\n")
 
-        for item, info in files_to_organize(folder).items():
+        for item, info in files_to_organize_var.items():
             print(f"📄 {item.name}")
-            print(f"   → {info["category"]}/{item.name}\n")
+            print(f"   → {info['category']}/{item.name}\n")
         
         print("----------------------------------------------")
-        print(f"Files to organize: {len(files_to_organize(folder))}\n")
+        print(f"Files to organize: {len(files_to_organize_var)}\n")
         print("===============================================")
 
         while True:

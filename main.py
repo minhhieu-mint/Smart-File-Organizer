@@ -5,6 +5,8 @@ from organizer import (
     preview_files
 )
 
+from ignore import manage_ignored_paths
+
 current_folder = None
 
 while True:
@@ -19,15 +21,17 @@ while True:
 
     3. Preview
 
-    4. Exit
+    4. Manage Ignored Paths
+
+    5. Exit
 
     ======================================================
     """)
 
-    choice = input("Enter a number (1-4): ")
+    choice = input("Enter a number (1-5): ")
 
-    if choice not in ("1", "2", "3", "4"):
-        print("Please enter a number from 1 to 3!")
+    if choice not in ("1", "2", "3", "4", "5"):
+        print("Please enter a number from 1 to 5!")
         continue
 
     if choice == "1":
@@ -40,7 +44,7 @@ while True:
                 break
         continue
 
-    if choice == "4":
+    if choice == "5":
         print("Program exited")
         break
 
@@ -55,5 +59,8 @@ while True:
     if choice == "3":
         preview_files(current_folder)
         pause()
+
+    if choice == "4":
+        manage_ignored_paths(current_folder)
         
 
